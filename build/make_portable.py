@@ -34,9 +34,11 @@ def main() -> None:
             flush=True,
         )
     tmp = OUT.with_suffix(".part")
+    # unins*: desinstalador deixado pelo Instalar-Abonario.exe; só serve à instalação deste computador
     files = sorted(
         p for p in SRC.rglob("*")
         if p.is_file() and not p.name.endswith(("-wal", "-shm", "-journal"))
+        and not (p.parent == SRC and p.name.lower().startswith("unins"))
     )
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         z.write(README, "Abonario/LEIA-ME.txt")
