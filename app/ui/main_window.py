@@ -1401,5 +1401,4 @@ class MainWindow(QMainWindow):
             "<li><b>Wikisource em português</b> — textos em domínio público; transcrições CC BY-SA.</li></ul>"
             "<p>Os verbetes consultados no Caldas Aulete ficam salvos localmente no seu computador "
             f"para acesso offline entre sessões.{cache_info}</p>"
-            "<p>O Abonário é software livre, sob a GNU GPL versão 3. Código-fonte: "
-            "https://github.com/k-claudio/abonario</p>")
+            "<p>O Abonário é software livre, sob a GNU GPL versão 3.</p>")
