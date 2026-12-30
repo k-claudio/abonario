@@ -1,0 +1,9 @@
+# gerados pelo Briefcase
+build/
+dist/
+logs/
+# bancos copiados antes de gerar o .apk (grandes; a origem é a instalação do Windows)
+src/*/dados/
+__pycache__/
+# ambiente local que o Briefcase cria ao gerar o .apk
+.briefcase/

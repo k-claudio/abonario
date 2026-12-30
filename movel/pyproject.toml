@@ -1,0 +1,61 @@
+# Abonário para Android (BeeWare/Briefcase): gera os .apk a partir do Windows.
+# O motor e as páginas vêm da pasta app/ do programa do Windows, sem alteração.
+# Os bancos (src/*/dados/*.db) não ficam no git: são copiados para lá antes de gerar o .apk.
+
+[tool.briefcase]
+project_name = "abonario"  # nome técnico, sem acento; o nome no celular vem do formal_name
+bundle = "br.abonario"
+version = "1.5.0"
+license = "GPL-3.0-only"
+authors = [{ name = "Abonário" }]
+
+# Ícones: icons/*.png, desenhados por gerar_icones.py (o fundo do ícone adaptativo e da tela de
+# abertura é a cor splash_background_color, a mesma de gerar_icones.VERSOES).
+
+# -- versão normal: todas as abonações ----------------------------------------------------------
+[tool.briefcase.app.abonario]
+formal_name = "Abonário"
+description = "Dicionário da língua portuguesa com abonações"
+icon = "icons/abonario"
+sources = ["src/abonario", "src/abonario_movel", "../app"]
+requires = ["certifi"]
+
+[tool.briefcase.app.abonario.android]
+requires = ["toga-android~=0.6.0"]
+base_theme = "Theme.Material3.DayNight"
+splash_background_color = "#8a3b12"
+primary_color = "#8a3b12"
+primary_color_dark = "#5a2d0c"
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.13.0",
+    "androidx.webkit:webkit:1.15.0",  # para a WebView
+]
+# staticProxy: para a WebView; extractPackages: o banco precisa virar arquivo de verdade no celular
+build_gradle_extra_content = """
+chaquopy.defaultConfig.staticProxy("toga_android.widgets.internal.webview")
+chaquopy.defaultConfig.extractPackages("abonario")
+"""
+
+# -- versão leve: cerca de 30% das abonações (banco feito por gerar_leve.py) ---------------------
+# identidade própria (br.abonario.abonario_leve): pode ficar instalada junto com a normal
+[tool.briefcase.app.abonario_leve]
+formal_name = "Abonário Leve"
+description = "Dicionário da língua portuguesa com abonações (versão leve)"
+icon = "icons/abonario-leve"
+sources = ["src/abonario_leve", "src/abonario_movel", "../app"]
+requires = ["certifi"]
+
+[tool.briefcase.app.abonario_leve.android]
+requires = ["toga-android~=0.6.0"]
+base_theme = "Theme.Material3.DayNight"
+splash_background_color = "#fbf3e4"  # creme: o ícone da leve tem as cores da normal invertidas
+primary_color = "#8a3b12"  # barras do topo e de status iguais às da normal (no creme o título sumiria)
+primary_color_dark = "#5a2d0c"
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.13.0",
+    "androidx.webkit:webkit:1.15.0",
+]
+build_gradle_extra_content = """
+chaquopy.defaultConfig.staticProxy("toga_android.widgets.internal.webview")
+chaquopy.defaultConfig.extractPackages("abonario_leve")
+"""
