@@ -59,10 +59,10 @@ fi
 
 # 4b. uso normal: abrir pelo atalho, digitar uma palavra e apertar Enter
 sh -c "exec $(sed -n 's/^Exec=//p' "$atalho")" >"$fotos/saida.txt" 2>&1 & programa=$!; abertos+=("$programa")
-if janela=$(timeout 60 xdotool search --sync --onlyvisible --name 'dicion.rio da l.ngua' | sed -n 1p) && [ -n "$janela" ]; then
+if janela=$(timeout 60 xdotool search --sync --onlyvisible --name 'portuguesa' | sed -n 1p) && [ -n "$janela" ]; then
     ok "abriu pelo atalho"
     xprop -id "$janela" WM_CLASS
-    xdotool windowactivate --sync "$janela" || true
+    timeout 10 xdotool windowactivate --sync "$janela" || true
     sleep 2
     foto "$fotos/uso-1-abertura.png"
     xdotool type --delay 80 "saudade"

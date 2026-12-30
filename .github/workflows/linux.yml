@@ -45,8 +45,11 @@ jobs:
           rm "$RUNNER_TEMP/portatil.zip"
           ls -la "$RUNNER_TEMP/dados"
 
+      # O tema GTK do Qt é tirado antes: traria junto o GTK desta máquina, que pode não combinar com
+      # o de outros Linux. Sem ele, o programa usa o visual do próprio Qt.
       - name: Programa
         run: |
+          rm "$(python -c 'import PySide6; print(PySide6.__path__[0])')/Qt/plugins/platformthemes/libqgtk3.so"
           pyinstaller --noconfirm --distpath "$RUNNER_TEMP/dist" --workpath "$RUNNER_TEMP/obra" build/linux/abonario.spec
           grep -i 'not found' "$RUNNER_TEMP"/obra/abonario/warn-abonario.txt || true
 
