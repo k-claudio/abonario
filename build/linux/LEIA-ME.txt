@@ -1,0 +1,46 @@
+ABONÁRIO — dicionário da língua portuguesa com abonações
+Funciona sem internet e não pede senha de administrador.
+
+COMO ABRIR
+1. Extraia o arquivo Abonario-Linux.tar.gz no lugar onde o programa vai ficar
+   (por exemplo, na sua pasta pessoal). Pelo gerenciador de arquivos: botão
+   direito > "Extrair aqui". Pelo terminal:
+       tar -xzf Abonario-Linux.tar.gz
+2. Abra um terminal dentro da pasta Abonario e digite:
+       ./instalar.sh
+   Isso põe o Abonário no menu de aplicativos.
+3. Procure por "Abonário" no menu e abra.
+
+Para abrir sem criar o atalho, digite na pasta:  ./Abonario
+
+Se mudar a pasta de lugar, rode ./instalar.sh de novo.
+
+REQUISITOS
+Computador de 64 bits (Intel ou AMD), com Ubuntu 22.04, Linux Mint 21,
+Debian 12, Fedora 35 ou versões mais novas, e cerca de 1 GB livre.
+
+PARA REMOVER
+Digite ./instalar.sh --remover na pasta e depois apague a pasta. As preferências
+(tema, tamanho da letra) ficam em ~/.config/Abonario e também podem ser apagadas.
+
+O QUE ELE FAZ
+- Consulta o Dicionário Caldas Aulete (aulete.com.br, priorizando o Verbete Original)
+  com cache local persistente (aulete_cache.db) para acesso offline.
+- Pesquise qualquer palavra ou forma flexionada (fizéramos, coubesse, meninas,
+  dir-lhe-ia): o programa mostra o verbete-base com a análise gramatical.
+- Reconhece grafias antigas (pharmacia, elle) e palavras digitadas sem acento.
+- Mostra trechos de escritores brasileiros e portugueses em que a forma e as
+  demais formas do mesmo verbete aparecem, com autor e obra.
+- Use * como coringa (*ção) ou escolha "Nas definições" para buscar dentro dos verbetes.
+
+CÓDIGO-FONTE
+O Abonário é software livre (GNU GPL versão 3). O código-fonte está em:
+https://github.com/k-claudio/abonario
+
+FONTES E LICENÇAS
+Caldas Aulete Digital (aulete.com.br) — consultado sob demanda e salvo em cache local (aulete_cache.db);
+Dicionário Aberto (Cândido de Figueiredo, 1913) — CC BY-SA 2.5 PT;
+Wikcionário e Wiktionary (via kaikki.org) — CC BY-SA 4.0;
+lista de lematização do português de Michal Měchura — ODbL;
+textos do Projeto Gutenberg e do Wikisource — domínio público.
+Detalhes no botão "Fontes e licenças" do programa.

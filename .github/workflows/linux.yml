@@ -1,0 +1,130 @@
+# Monta e confere o Abonário para Linux. Roda só quando algo é enviado ao ramo "linux".
+# O resultado (Abonario-Linux.tar.gz e as fotos da tela) fica 7 dias na página desta execução.
+name: Linux
+
+on:
+  push:
+    branches: [linux]
+
+permissions:
+  contents: read
+
+jobs:
+  montar:
+    name: Montar o pacote
+    runs-on: ubuntu-22.04   # o mais antigo que serve: o programa roda neste e nos mais novos
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Bibliotecas de tela que vão dentro do pacote
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-util1 \
+            libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 \
+            libwayland-client0 libwayland-cursor0 libwayland-egl1 libdbus-1-3 \
+            libegl1 libgl1 libfontconfig1 libglib2.0-0 fonts-dejavu-core
+
+      - name: Python
+        run: python -m pip install pyside6-essentials==6.12.0 pyinstaller==6.22.3 pytest
+
+      - name: Bancos já publicados no release v1.5
+        run: |
+          mkdir "$RUNNER_TEMP/dados"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/portatil.zip" \
+            https://github.com/k-claudio/abonario/releases/download/v1.5/Abonario-portatil.zip
+          unzip -j "$RUNNER_TEMP/portatil.zip" Abonario/abonario.db Abonario/aulete_cache.db -d "$RUNNER_TEMP/dados"
+          rm "$RUNNER_TEMP/portatil.zip"
+          ls -la "$RUNNER_TEMP/dados"
+
+      - name: Programa
+        run: |
+          pyinstaller --noconfirm --distpath "$RUNNER_TEMP/dist" --workpath "$RUNNER_TEMP/obra" build/linux/abonario.spec
+          grep -i 'not found' "$RUNNER_TEMP"/obra/abonario/warn-abonario.txt || true
+
+      - name: Pacote
+        run: |
+          pasta="$RUNNER_TEMP/dist/Abonario"
+          cp "$RUNNER_TEMP"/dados/*.db "$pasta/"
+          cp build/linux/LEIA-ME.txt LICENSE "$pasta/"
+          install -m 755 build/linux/instalar.sh "$pasta/instalar.sh"
+          tar -C "$RUNNER_TEMP/dist" --owner=0 --group=0 -czf Abonario-Linux.tar.gz Abonario
+          gzip -t Abonario-Linux.tar.gz
+          ls -la "$pasta" Abonario-Linux.tar.gz
+          du -sh "$pasta"
+          sha256sum Abonario-Linux.tar.gz
+          echo "glibc mais nova exigida pelos arquivos do pacote:"
+          find "$pasta" -type f \( -name '*.so*' -o -name Abonario \) -exec objdump -T {} + 2>/dev/null \
+            | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Abonario-Linux
+          path: Abonario-Linux.tar.gz
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Testes do programa (menos o do Aulete)
+        env:
+          ABONARIO_DB: ${{ runner.temp }}/dados/abonario.db
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest tests --ignore=tests/test_aulete.py -q -ra
+
+  conferir:
+    name: Conferir em ${{ matrix.sistema }}
+    needs: montar
+    if: ${{ !cancelled() }}   # confere o pacote mesmo que algum teste do programa falhe
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {sistema: "ubuntu:22.04", nome: ubuntu-22.04}
+          - {sistema: "ubuntu:latest", nome: ubuntu-atual}
+          - {sistema: "debian:12", nome: debian-12}
+          - {sistema: "fedora:latest", nome: fedora-atual}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: Abonario-Linux
+
+      # Só entra o que um Linux com área de trabalho já tem, mais as ferramentas de teste.
+      # libxcb-cursor fica de fora de propósito: tem de vir dentro do pacote.
+      - name: Conferir num Linux limpo
+        env:
+          SISTEMA: ${{ matrix.sistema }}
+        run: |
+          case "$SISTEMA" in
+            fedora*) preparar='dnf install -y -q xorg-x11-server-Xvfb openbox xdotool xprop ImageMagick
+                       desktop-file-utils weston mesa-libGL mesa-libEGL fontconfig freetype libX11 libX11-xcb
+                       libxcb glib2 dbus-libs dejavu-sans-fonts ca-certificates tar gzip findutils' ;;
+            *) preparar='export DEBIAN_FRONTEND=noninteractive; apt-get update -q && apt-get install -y -q
+                       --no-install-recommends xvfb openbox xdotool x11-utils imagemagick desktop-file-utils
+                       weston libgl1 libegl1 libfontconfig1 libfreetype6 libx11-6 libx11-xcb1 libxcb1
+                       libglib2.0-0 libdbus-1-3 fonts-dejavu-core ca-certificates' ;;
+          esac
+          preparar=$(echo $preparar)
+          docker run --rm -v "$PWD:/obra" -w /obra "$SISTEMA" bash -c \
+            "($preparar) >/tmp/preparo.txt 2>&1 || { tail -30 /tmp/preparo.txt; exit 1; }; bash build/linux/conferir.sh Abonario-Linux.tar.gz fotos"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: fotos-${{ matrix.nome }}
+          path: fotos
+          retention-days: 7
+          if-no-files-found: warn
