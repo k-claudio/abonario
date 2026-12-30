@@ -570,8 +570,7 @@ def sobre(edicao: str, versao: str, cache_n: int, leve: bool) -> str:
         "<li><b>Wikisource em português</b> — textos em domínio público; transcrições CC BY-SA.</li></ul>"
         "<p>Os verbetes consultados no Caldas Aulete ficam salvos neste aparelho para acesso offline. "
         f"Cache offline atual: <b>{render.fmt_n(cache_n)}</b> verbete(s).</p>"
-        "<p>O Abonário é software livre, sob a GNU GPL versão 3. Código-fonte: "
-        "https://github.com/k-claudio/abonario</p>"
+        "<p>O Abonário é software livre, sob a GNU GPL versão 3.</p>"
     )
 
 
