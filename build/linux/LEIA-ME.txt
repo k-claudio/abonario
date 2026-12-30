@@ -17,7 +17,8 @@ Se mudar a pasta de lugar, rode ./instalar.sh de novo.
 
 REQUISITOS
 Computador de 64 bits (Intel ou AMD), com Ubuntu 22.04, Linux Mint 21,
-Debian 12, Fedora 35 ou versões mais novas, e cerca de 1 GB livre.
+Debian 12, Fedora 36 ou versões mais novas, e cerca de 1,2 GB livre para extrair.
+Depois de extraído, o programa ocupa cerca de 830 MB, e o .tar.gz pode ser apagado.
 
 PARA REMOVER
 Digite ./instalar.sh --remover na pasta e depois apague a pasta. As preferências
