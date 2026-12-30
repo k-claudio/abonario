@@ -12,9 +12,28 @@ permissions:
 jobs:
   montar:
     name: Montar o pacote
-    runs-on: ubuntu-22.04   # o mais antigo que serve: o programa roda neste e nos mais novos
+    runs-on: ubuntu-26.04
+    container: ubuntu:22.04   # monta no mais antigo que serve: o programa roda neste e nos mais novos
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      LANG: C.UTF-8
+      DEBIAN_FRONTEND: noninteractive
     steps:
+      - name: Ferramentas de montagem e bibliotecas de tela que vão dentro do pacote
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends \
+            ca-certificates curl git unzip binutils file libsqlite3-0 libffi8 libssl3 libbz2-1.0 liblzma5 \
+            libreadline8 zlib1g libzstd1 libexpat1 libuuid1 \
+            libx11-6 libx11-xcb1 libxcb1 libxcb-cursor0 libxcb-glx0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 \
+            libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon0 \
+            libxkbcommon-x11-0 libwayland-client0 libwayland-cursor0 libwayland-egl1 libwayland-server0 \
+            libdbus-1-3 libegl1 libgl1 libfontconfig1 libfreetype6 libglib2.0-0 fonts-dejavu-core
+
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -22,16 +41,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
-      - name: Bibliotecas de tela que vão dentro do pacote
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
-            libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-util1 \
-            libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 \
-            libwayland-client0 libwayland-cursor0 libwayland-egl1 libdbus-1-3 \
-            libegl1 libgl1 libfontconfig1 libglib2.0-0 fonts-dejavu-core
 
       - name: Python
         run: python -m pip install pyside6-essentials==6.12.0 pyinstaller==6.22.3 pytest
@@ -66,7 +75,7 @@ jobs:
           sha256sum Abonario-Linux.tar.gz
           echo "glibc mais nova exigida pelos arquivos do pacote:"
           find "$pasta" -type f \( -name '*.so*' -o -name Abonario \) -exec objdump -T {} + 2>/dev/null \
-            | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+            | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1 || true
 
       - uses: actions/upload-artifact@v7
         with:
@@ -78,15 +87,14 @@ jobs:
 
       - name: Testes do programa (menos o do Aulete)
         env:
-          ABONARIO_DB: ${{ runner.temp }}/dados/abonario.db
           QT_QPA_PLATFORM: offscreen
-        run: python -m pytest tests --ignore=tests/test_aulete.py -q -ra
+        run: ABONARIO_DB="$RUNNER_TEMP/dados/abonario.db" python -m pytest tests --ignore=tests/test_aulete.py -q -ra
 
   conferir:
     name: Conferir em ${{ matrix.sistema }}
     needs: montar
     if: ${{ !cancelled() }}   # confere o pacote mesmo que algum teste do programa falhe
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
