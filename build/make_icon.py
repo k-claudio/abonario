@@ -22,11 +22,6 @@ def draw(size: int) -> QImage:
     f.setPixelSize(int(size * 0.66))
     p.setFont(f)
     p.drawText(r.adjusted(0, -size * 0.04, 0, 0), Qt.AlignCenter, "A")
-    p.setPen(QColor("#f2c879"))
-    f2 = QFont("Georgia")
-    f2.setPixelSize(int(size * 0.2))
-    p.setFont(f2)
-    p.drawText(r.adjusted(size * 0.52, size * 0.52, 0, 0), Qt.AlignCenter, "“”")
     p.end()
     return img
 
